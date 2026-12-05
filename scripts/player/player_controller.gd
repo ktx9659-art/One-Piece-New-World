@@ -75,11 +75,30 @@ func request_mobile_jump() -> void:
     mobile_jump_requested = true
 
 
+# CAMERA POR TOQUE
+
+func rotate_camera_touch(relative: Vector2) -> void:
+
+    target_camera_rotation.y -= (
+        relative.x * mouse_sensitivity
+    )
+
+    target_camera_rotation.x -= (
+        relative.y * mouse_sensitivity
+    )
+
+    target_camera_rotation.x = clamp(
+        target_camera_rotation.x,
+        deg_to_rad(min_camera_angle),
+        deg_to_rad(max_camera_angle)
+    )
+
+
 # MOVIMENTAÇÃO PRINCIPAL
 
 func _physics_process(delta: float) -> void:
 
-    # CÂMERA SUAVE
+    # CAMERA SUAVE
 
     camera_pivot.rotation.x = lerp_angle(
         camera_pivot.rotation.x,
