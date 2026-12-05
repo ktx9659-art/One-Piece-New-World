@@ -61,10 +61,18 @@ func create_character(character_name: String) -> Dictionary:
         "race": race,
         "birth_region": birth["region"],
         "spawn_location": birth["location"],
-        "level": 1,
-        "experience": 0,
-        "money": 0,
-        "inventory": [],
+        
+"level": 1,
+"experience": 0,
+"money": 0,
+"stat_points": 0,
+"stats": {
+    "strength": 5,
+    "defense": 5,
+    "vitality": 5,
+    "resistance": 5
+},
+
         "abilities": [],
         "completed_quests": [],
         "created_at": Time.get_unix_time_from_system()
