@@ -175,3 +175,72 @@ func update_active_character() -> void:
 
     characters[active_slot] = current_character
     save_data()
+# EXPERIÊNCIA E EVOLUÇÃO
+
+func get_experience_required(level: int) -> int:
+    return level * 100
+
+
+func grant_experience(amount: int) -> void:
+
+    if current_character.is_empty() or amount <= 0:
+        return
+
+    current_character["experience"] += amount
+
+    while current_character["experience"] >= get_experience_required(
+        int(current_character["level"])
+    ):
+        current_character["experience"] -= get_experience_required(
+            int(current_character["level"])
+        )
+
+        current_character["level"] += 1
+        current_character["stat_points"] += 3
+
+        print("Novo nível: ", current_character["level"])
+
+    update_active_character()
+
+
+func allocate_stat(stat_name: String) -> bool:
+
+    if current_character.is_empty():
+        return false
+
+    var valid_stats = [
+        "strength",
+        "defense",
+        "vitality",
+        "resistance"
+    ]
+
+    if not valid_stats.has(stat_name):
+        return false
+
+    if int(current_character.get("stat_points", 0)) <= 0:
+        return false
+
+    if not current_character.has("stats"):
+        return false
+
+    current_character["stats"][stat_name] += 1
+    current_character["stat_points"] -= 1
+
+    update_active_character()
+    return true
+
+
+func get_combat_stats() -> Dictionary:
+
+    if current_character.is_empty():
+        return {}
+
+    var stats = current_character.get("stats", {})
+
+    return {
+        "max_health": 100 + int(stats.get("vitality", 0)) * 20,
+        "max_stamina": 100 + int(stats.get("resistance", 0)) * 15,
+        "attack_damage": 10 + int(stats.get("strength", 0)) * 2,
+        "damage_reduction": int(stats.get("defense", 0)) * 0.5
+    }
