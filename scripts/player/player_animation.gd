@@ -3,7 +3,7 @@ extends AnimationPlayer
 
 var player: CharacterBody3D
 var body_root: Node3D
-var current_animation := ""
+var active_animation_name := ""
 
 const SKIN := Color(0.91, 0.66, 0.48)
 const VEST := Color(0.72, 0.12, 0.10)
@@ -32,7 +32,7 @@ func _ready() -> void:
     build_character_model()
     create_animation_library()
 
-    current_animation = "idle"
+    active_animation_name = "idle"
     play("idle")
 
 
@@ -102,7 +102,6 @@ func add_cylinder(parent: Node3D, node_name: String,
 
 
 func build_character_model() -> void:
-
     for child in body_root.get_children():
         body_root.remove_child(child)
         child.free()
@@ -193,7 +192,6 @@ func add_track(animation: Animation, path: String,
 
 
 func create_animation_library() -> void:
-
     var library := AnimationLibrary.new()
 
     var idle := Animation.new()
@@ -337,7 +335,6 @@ func create_animation_library() -> void:
 
 
 func _physics_process(_delta: float) -> void:
-
     if player == null or body_root == null:
         return
 
@@ -348,7 +345,6 @@ func _physics_process(_delta: float) -> void:
             next_animation = "jump"
         else:
             next_animation = "fall"
-
     else:
         var speed := Vector2(
             player.velocity.x,
@@ -361,6 +357,6 @@ func _physics_process(_delta: float) -> void:
             else:
                 next_animation = "walk"
 
-    if next_animation != current_animation:
-        current_animation = next_animation
-        play(current_animation, 0.12)
+    if next_animation != active_animation_name:
+        active_animation_name = next_animation
+        play(active_animation_name, 0.12)
