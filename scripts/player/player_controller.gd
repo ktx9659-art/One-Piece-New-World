@@ -19,7 +19,6 @@ var gravity: float = ProjectSettings.get_setting(
 
 var mobile_input: Vector2 = Vector2.ZERO
 var is_running: bool = false
-
 var target_camera_rotation := Vector2.ZERO
 
 @onready var camera_pivot: Node3D = $CameraPivot
@@ -34,9 +33,8 @@ func _ready() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 
-    if event is InputEventMouseButton:
-        if event.pressed:
-            Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+    if event is InputEventMouseButton and event.pressed:
+        Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
     elif event is InputEventKey and event.pressed:
         if event.keycode == KEY_ESCAPE:
@@ -81,6 +79,8 @@ func _physics_process(delta: float) -> void:
         camera_smoothing * delta
     )
 
+    is_running = Input.is_key_pressed(KEY_SHIFT)
+
     if not is_on_floor():
         velocity.y -= gravity * delta
 
@@ -99,8 +99,8 @@ func _physics_process(delta: float) -> void:
 
     var basis := camera_pivot.global_transform.basis
 
-    var direction := (
-        basis * Vector3(input_dir.x, 0, input_dir.y)
+    var direction := basis * Vector3(
+        input_dir.x, 0, input_dir.y
     )
 
     direction.y = 0
