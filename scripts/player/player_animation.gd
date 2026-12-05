@@ -16,14 +16,23 @@ const DARK := Color(0.12, 0.07, 0.06)
 
 func _ready() -> void:
     player = get_parent() as CharacterBody3D
+
+    if player == null:
+        push_error("Personagem não encontrado.")
+        return
+
     body_root = player.get_node_or_null("Body") as Node3D
 
     if body_root == null:
-        push_error("Body não encontrado.")
+        push_error("Nó Body não encontrado.")
         return
+
+    root_node = NodePath("..")
 
     build_character_model()
     create_animation_library()
+
+    current_animation = "idle"
     play("idle")
 
 
@@ -95,7 +104,8 @@ func add_cylinder(parent: Node3D, node_name: String,
 func build_character_model() -> void:
 
     for child in body_root.get_children():
-        child.queue_free()
+        body_root.remove_child(child)
+        child.free()
 
     add_capsule(body_root, "Torso", 0.29, 0.82,
         VEST, Vector3(0, 0, 0))
@@ -170,13 +180,16 @@ func add_track(animation: Animation, path: String,
         times: Array, values: Array) -> void:
 
     var track := animation.add_track(Animation.TYPE_VALUE)
+
     animation.track_set_path(track, NodePath(path))
     animation.track_set_interpolation_type(
         track, Animation.INTERPOLATION_CUBIC
     )
 
     for i in range(times.size()):
-        animation.track_insert_key(track, times[i], values[i])
+        animation.track_insert_key(
+            track, times[i], values[i]
+        )
 
 
 func create_animation_library() -> void:
@@ -189,7 +202,11 @@ func create_animation_library() -> void:
 
     add_track(idle, "Body:position",
         [0.0, 0.8, 1.6],
-        [Vector3.ZERO, Vector3(0, 0.025, 0), Vector3.ZERO])
+        [
+            Vector3(0, 0.9, 0),
+            Vector3(0, 0.925, 0),
+            Vector3(0, 0.9, 0)
+        ])
 
     library.add_animation("idle", idle)
 
@@ -199,19 +216,35 @@ func create_animation_library() -> void:
 
     add_track(walk, "Body/LeftArm:rotation",
         [0.0, 0.36, 0.72],
-        [Vector3(-0.48, 0, 0), Vector3(0.48, 0, 0), Vector3(-0.48, 0, 0)])
+        [
+            Vector3(-0.48, 0, 0),
+            Vector3(0.48, 0, 0),
+            Vector3(-0.48, 0, 0)
+        ])
 
     add_track(walk, "Body/RightArm:rotation",
         [0.0, 0.36, 0.72],
-        [Vector3(0.48, 0, 0), Vector3(-0.48, 0, 0), Vector3(0.48, 0, 0)])
+        [
+            Vector3(0.48, 0, 0),
+            Vector3(-0.48, 0, 0),
+            Vector3(0.48, 0, 0)
+        ])
 
     add_track(walk, "Body/LeftLeg:rotation",
         [0.0, 0.36, 0.72],
-        [Vector3(0.42, 0, 0), Vector3(-0.42, 0, 0), Vector3(0.42, 0, 0)])
+        [
+            Vector3(0.42, 0, 0),
+            Vector3(-0.42, 0, 0),
+            Vector3(0.42, 0, 0)
+        ])
 
     add_track(walk, "Body/RightLeg:rotation",
         [0.0, 0.36, 0.72],
-        [Vector3(-0.42, 0, 0), Vector3(0.42, 0, 0), Vector3(-0.42, 0, 0)])
+        [
+            Vector3(-0.42, 0, 0),
+            Vector3(0.42, 0, 0),
+            Vector3(-0.42, 0, 0)
+        ])
 
     library.add_animation("walk", walk)
 
@@ -221,23 +254,43 @@ func create_animation_library() -> void:
 
     add_track(run, "Body:position",
         [0.0, 0.21, 0.42],
-        [Vector3.ZERO, Vector3(0, 0.07, 0), Vector3.ZERO])
+        [
+            Vector3(0, 0.9, 0),
+            Vector3(0, 0.97, 0),
+            Vector3(0, 0.9, 0)
+        ])
 
     add_track(run, "Body/LeftArm:rotation",
         [0.0, 0.21, 0.42],
-        [Vector3(-0.9, 0, 0), Vector3(0.9, 0, 0), Vector3(-0.9, 0, 0)])
+        [
+            Vector3(-0.9, 0, 0),
+            Vector3(0.9, 0, 0),
+            Vector3(-0.9, 0, 0)
+        ])
 
     add_track(run, "Body/RightArm:rotation",
         [0.0, 0.21, 0.42],
-        [Vector3(0.9, 0, 0), Vector3(-0.9, 0, 0), Vector3(0.9, 0, 0)])
+        [
+            Vector3(0.9, 0, 0),
+            Vector3(-0.9, 0, 0),
+            Vector3(0.9, 0, 0)
+        ])
 
     add_track(run, "Body/LeftLeg:rotation",
         [0.0, 0.21, 0.42],
-        [Vector3(0.75, 0, 0), Vector3(-0.75, 0, 0), Vector3(0.75, 0, 0)])
+        [
+            Vector3(0.75, 0, 0),
+            Vector3(-0.75, 0, 0),
+            Vector3(0.75, 0, 0)
+        ])
 
     add_track(run, "Body/RightLeg:rotation",
         [0.0, 0.21, 0.42],
-        [Vector3(-0.75, 0, 0), Vector3(0.75, 0, 0), Vector3(-0.75, 0, 0)])
+        [
+            Vector3(-0.75, 0, 0),
+            Vector3(0.75, 0, 0),
+            Vector3(-0.75, 0, 0)
+        ])
 
     library.add_animation("run", run)
 
@@ -246,11 +299,17 @@ func create_animation_library() -> void:
 
     add_track(jump, "Body/LeftArm:rotation",
         [0.0, 0.28],
-        [Vector3(-2.2, 0, 0), Vector3(-2.2, 0, 0)])
+        [
+            Vector3(-2.2, 0, 0),
+            Vector3(-2.2, 0, 0)
+        ])
 
     add_track(jump, "Body/RightArm:rotation",
         [0.0, 0.28],
-        [Vector3(-2.2, 0, 0), Vector3(-2.2, 0, 0)])
+        [
+            Vector3(-2.2, 0, 0),
+            Vector3(-2.2, 0, 0)
+        ])
 
     library.add_animation("jump", jump)
 
@@ -260,11 +319,17 @@ func create_animation_library() -> void:
 
     add_track(fall, "Body/LeftArm:rotation",
         [0.0, 0.5],
-        [Vector3(-1.15, 0, -0.25), Vector3(-1.15, 0, -0.25)])
+        [
+            Vector3(-1.15, 0, -0.25),
+            Vector3(-1.15, 0, -0.25)
+        ])
 
     add_track(fall, "Body/RightArm:rotation",
         [0.0, 0.5],
-        [Vector3(-1.15, 0, 0.25), Vector3(-1.15, 0, 0.25)])
+        [
+            Vector3(-1.15, 0, 0.25),
+            Vector3(-1.15, 0, 0.25)
+        ])
 
     library.add_animation("fall", fall)
 
@@ -279,7 +344,10 @@ func _physics_process(_delta: float) -> void:
     var next_animation := "idle"
 
     if not player.is_on_floor():
-        next_animation = "jump" if player.velocity.y > 0.1 else "fall"
+        if player.velocity.y > 0.1:
+            next_animation = "jump"
+        else:
+            next_animation = "fall"
 
     else:
         var speed := Vector2(
@@ -288,7 +356,10 @@ func _physics_process(_delta: float) -> void:
         ).length()
 
         if speed > 0.2:
-            next_animation = "run" if bool(player.get("is_running")) else "walk"
+            if bool(player.get("is_running")):
+                next_animation = "run"
+            else:
+                next_animation = "walk"
 
     if next_animation != current_animation:
         current_animation = next_animation
