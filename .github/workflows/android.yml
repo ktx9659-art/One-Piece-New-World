@@ -48,6 +48,13 @@ jobs:
           unzip -q Godot_v4.7.2-stable_export_templates.tpz -d godot-templates
           cp -a godot-templates/templates/. "$HOME/.local/share/godot/export_templates/4.7.2.stable/"
 
+      - name: Verify export preset
+        run: |
+          pwd
+          ls -la
+          test -f export_presets.cfg
+          echo "Export preset encontrado!"
+
       - name: Import project
         run: |
           "$GODOT" --headless --editor --path . --import
