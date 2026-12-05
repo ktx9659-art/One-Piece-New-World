@@ -1,13 +1,22 @@
+
 extends Node3D
+
+const SPAWN_SERVICE_SCRIPT = preload(
+    "res://scripts/world/spawn_service.gd"
+)
 
 var ui_layer: CanvasLayer
 var status_label: Label
 var name_input: LineEdit
 var enter_button: Button
 var player: Node3D
+var spawn_service: Node
 
 
 func _ready() -> void:
+    spawn_service = SPAWN_SERVICE_SCRIPT.new()
+    add_child(spawn_service)
+
     player = get_node_or_null("Player")
 
     if player:
@@ -57,9 +66,10 @@ func build_character_menu() -> void:
     for i in range(GameData.MAX_SLOTS):
         var slot_button = Button.new()
         slot_button.custom_minimum_size = Vector2(0, 55)
-        slot_button.pressed.connect(_on_slot_pressed.bind(i))
+        slot_button.pressed.connect(
+            _on_slot_pressed.bind(i)
+        )
         panel.add_child(slot_button)
-        slot_button.set_meta("slot_index", i)
 
     name_input = LineEdit.new()
     name_input.placeholder_text = "Nome do personagem"
@@ -80,9 +90,6 @@ func build_character_menu() -> void:
 
 
 func refresh_slots() -> void:
-    if ui_layer == null:
-        return
-
     var panel = ui_layer.get_child(0).get_child(0).get_child(0)
 
     for i in range(GameData.MAX_SLOTS):
@@ -91,15 +98,12 @@ func refresh_slots() -> void:
         if i < GameData.characters.size():
             var character = GameData.characters[i]
 
-            button.text = (
-                "SLOT %d — %s | %s | %s"
-                % [
-                    i + 1,
-                    character.get("name", ""),
-                    character.get("race", ""),
-                    character.get("spawn_location", "")
-                ]
-            )
+            button.text = "SLOT %d — %s | %s | %s" % [
+                i + 1,
+                character.get("name", ""),
+                character.get("race", ""),
+                character.get("spawn_location", "")
+            ]
         else:
             button.text = "SLOT %d — VAZIO" % (i + 1)
 
@@ -121,33 +125,47 @@ func _on_create_pressed() -> void:
     )
 
     if character.is_empty():
-        status_label.text = "Não foi possível criar. Verifique o nome e os slots."
+        status_label.text = "Não foi possível criar o personagem."
         return
 
     name_input.clear()
 
-    status_label.text = (
-        "Raça: %s | Nascimento: %s"
-        % [
-            character["race"],
-            character["spawn_location"]
-        ]
-    )
+    status_label.text = "Raça: %s | Nascimento: %s" % [
+        character["race"],
+        character["spawn_location"]
+    ]
 
     refresh_slots()
 
 
 func _on_enter_pressed() -> void:
-    if GameData.current_character.is_empty():
-        status_label.text = "Selecione um personagem primeiro."
+    var character = GameData.current_character
+
+    if character.is_empty():
+        status_label.text = "Selecione um personagem."
         return
 
-    if player:
-        player.show()
+    if not spawn_service.is_birth_valid(character):
+        status_label.text = "Nascimento inválido!"
+        return
+
+    if player == null:
+        status_label.text = "Personagem 3D não encontrado!"
+        return
+
+    var spawn_position: Vector3 = (
+        spawn_service.get_spawn_position(character)
+    )
+
+    if player is CharacterBody3D:
+        player.velocity = Vector3.ZERO
+
+    player.global_position = spawn_position
+    player.show()
 
     ui_layer.hide()
 
-    print("Entrando no mundo...")
-    print("Personagem: ", GameData.current_character["name"])
-    print("Raça: ", GameData.current_character["race"])
-    print("Nascimento: ", GameData.current_character["spawn_location"])
+    print("PERSONAGEM: ", character["name"])
+    print("RAÇA: ", character["race"])
+    print("ILHA: ", character["spawn_location"])
+    print("POSIÇÃO: ", spawn_position)
